@@ -130,7 +130,7 @@ bindsym Control+Mod1+l exec swaylock
 bindsym $mod+button4 exec ~/.config/sway/bin/cycle-workspace prev
 bindsym $mod+button5 exec ~/.config/sway/bin/cycle-workspace next
 
-# Multimedia keys
+# Multimedia keys (repeated in the "passthrough" mode below; keep the two in step)
 bindsym XF86AudioRaiseVolume exec pactl set-sink-volume @DEFAULT_SINK@ +1000
 bindsym XF86AudioLowerVolume exec pactl set-sink-volume @DEFAULT_SINK@ -1000
 bindsym XF86AudioMute exec pactl set-sink-mute @DEFAULT_SINK@ toggle
@@ -141,6 +141,34 @@ bindsym XF86AudioNext exec playerctl next
 bindsym XF86AudioPause exec playerctl play-pause
 bindsym XF86AudioPlay exec playerctl play-pause
 bindsym XF86AudioPrev exec playerctl previous
+
+### Alt passthrough ###
+# Tap the Windows key to hand Alt over to the focused application: the "passthrough" mode
+# has none of the $mod bindings above, so every Alt shortcut goes to the application
+# instead of the window manager. Tap it again to get them back. The bar shows the mode
+# while it is on.
+#
+# --release makes it a tap: holding the Windows key down with another key does nothing.
+bindsym --release Super_L mode "passthrough"
+bindsym --release Super_R mode "passthrough"
+
+mode "passthrough" {
+	bindsym --release Super_L mode "default"
+	bindsym --release Super_R mode "default"
+
+	# A mode only has its own bindings, so the keys that have nothing to do with Alt are
+	# repeated here to keep them working.
+	bindsym XF86AudioRaiseVolume exec pactl set-sink-volume @DEFAULT_SINK@ +1000
+	bindsym XF86AudioLowerVolume exec pactl set-sink-volume @DEFAULT_SINK@ -1000
+	bindsym XF86AudioMute exec pactl set-sink-mute @DEFAULT_SINK@ toggle
+	bindsym XF86AudioMicMute exec pactl set-source-mute @DEFAULT_SOURCE@ toggle
+	bindsym XF86MonBrightnessUp exec brightnessctl s 10%+
+	bindsym XF86MonBrightnessDown exec brightnessctl s 10%-
+	bindsym XF86AudioNext exec playerctl next
+	bindsym XF86AudioPause exec playerctl play-pause
+	bindsym XF86AudioPlay exec playerctl play-pause
+	bindsym XF86AudioPrev exec playerctl previous
+}
 
 ### Window Rules ###
 for_window [class="zoom"] floating enable

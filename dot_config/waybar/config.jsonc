@@ -16,6 +16,8 @@
     "sway/workspaces",     // workspaces
     "custom/right1",
 
+    "sway/mode",           // binding mode (alt passthrough, resize)
+
     "custom/paddw",
     "sway/window"          // window title
   ],
@@ -80,6 +82,13 @@
     "disable-scroll": false,
     "all-outputs": false,
     "alphabetical_sort": true
+  },
+
+  // Only shown while a binding mode other than the default is on: "passthrough" (Windows
+  // key, Alt goes to the application instead of sway) or "resize".
+  "sway/mode": {
+    "format": "󰌌 {}",
+    "tooltip": false
   },
 
   "sway/window": {

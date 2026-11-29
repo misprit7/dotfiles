@@ -142,3 +142,23 @@ input type:keyboard xkb_numlock enabled
 # Content follows the fingers, so swiping left advances to the next workspace.
 bindgesture swipe:3:left  exec ~/.config/sway/bin/cycle-workspace next
 bindgesture swipe:3:right exec ~/.config/sway/bin/cycle-workspace prev
+
+### Alt passthrough ###
+# The "passthrough" mode and what it is for are in ~/.config/wm/config, shared with i3.
+# Sway adds two things to it.
+#
+# Alt+drag (move or resize a window with the mouse) is not a binding, so the mode alone
+# leaves it with sway. Sway can switch it off while running, which i3 cannot, so sway's
+# Windows-key bindings do that as well. They replace the shared ones on purpose, hence
+# --no-warn.
+bindsym --no-warn --release Super_L floating_modifier none, mode "passthrough"
+bindsym --no-warn --release Super_R floating_modifier none, mode "passthrough"
+
+mode "passthrough" {
+    bindsym --no-warn --release Super_L floating_modifier $mod, mode "default"
+    bindsym --no-warn --release Super_R floating_modifier $mod, mode "default"
+
+    # The touchpad gestures have nothing to do with Alt, so they keep working.
+    bindgesture swipe:3:left  exec ~/.config/sway/bin/cycle-workspace next
+    bindgesture swipe:3:right exec ~/.config/sway/bin/cycle-workspace prev
+}

@@ -134,6 +134,17 @@ tooltip label {
   text-shadow: 3px 0 2px rgba(0, 0, 0, 0.4);
 }
 
+/* == Binding Mode == */
+
+#mode {
+  color: @main-bg;
+  background: @warning;
+  border-radius: 10px;
+  margin: 2px 0 2px 8px;
+  padding: 0 8px;
+  box-shadow: 0 0 2px 1px rgba(0, 0, 0, 0.6);
+}
+
 /* == Temperature == */
 
 #custom-paddc {

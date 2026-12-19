@@ -1,0 +1,17 @@
+{{- if eq .chezmoi.hostname "oko" -}}
+# Sunshine: streams this PC's screen and sound to Moonlight on another machine.
+#
+# Sunshine rewrites this file, without the comments, when settings are saved in its web UI
+# (https://localhost:47990). Copy anything changed there back into chezmoi.
+
+# Capture the screen through sway. Works with NVENC on the Nvidia driver.
+capture = wlr
+
+# The monitor to stream, by its sway output name. DP-1 is the centre Dell. A number does
+# not work here: it is honoured at startup, but the stream itself then falls back to the
+# first monitor, which is the TV.
+output_name = DP-1
+
+# The web UI has the pairing page and every setting, so only this PC itself may open it.
+origin_web_ui_allowed = pc
+{{ end -}}

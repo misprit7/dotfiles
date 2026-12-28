@@ -6,6 +6,10 @@
 
 [ids]
 *
+# Exclude the Logi Bolt receiver (046d:c548). A bare "*" also grabs pointers,
+# so keyd was re-emitting all mouse motion through a virtual device and adding
+# noticeable cursor latency. Nothing here remaps mouse input, so skip it.
+-046d:c548
 
 [main]
 
@@ -20,3 +24,15 @@ capslock = overload(control, esc)
 # The key is not a single key: the firmware sends Left Meta + Left Shift + F23.
 [meta+shift]
 f23 = C-A-S-z
+{{- if eq .chezmoi.hostname "nadu" }}
+
+# Ctrl+F+I / Ctrl+F+U: Ctrl+PageUp / Ctrl+PageDown (previous / next tab).
+# Holding F while Control is down (including Caps Lock held) enters the
+# ctrl_f layer; tapping F still sends a plain Ctrl+F for Find.
+[control]
+f = overload(ctrl_f, C-f)
+
+[ctrl_f:C]
+i = C-pageup
+u = C-pagedown
+{{- end }}

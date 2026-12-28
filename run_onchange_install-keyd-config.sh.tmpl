@@ -4,7 +4,7 @@
 # keyd reads only from /etc, which chezmoi does not manage, so this bridges the
 # two. The hash below makes chezmoi re-run this script whenever the source
 # config changes:
-#   sha256: {{ include "dot_config/keyd/default.conf" | sha256sum }}
+#   sha256: {{ include "dot_config/keyd/default.conf.tmpl" | sha256sum }}
 #
 # Deliberately a no-op (exit 0) rather than an error when keyd is not installed
 # or when sudo would prompt, so `chezmoi apply` never breaks on a machine that

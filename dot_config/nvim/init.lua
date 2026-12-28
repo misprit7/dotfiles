@@ -768,8 +768,13 @@ require('lazy').setup({
 
       -- Tools to auto-install via Mason (mason-lspconfig maps lspconfig names to Mason package names)
       -- Exclude servers not in Mason registry (ty, ruff installed via uv)
+      -- ocamllsp: Mason's ocaml-lsp builds through opam, so skip it unless opam is on PATH
       -- cue: Mason "cue" package provides the CLI with built-in LSP (cue lsp); cuepls was deprecated 2026-01
+      local has_opam = vim.fn.executable 'opam' == 1
       local ensure_installed = vim.tbl_filter(function(name)
+        if name == 'ocamllsp' then
+          return has_opam
+        end
         return name ~= 'ty' and name ~= 'ruff'
       end, vim.tbl_keys(servers))
       vim.list_extend(ensure_installed, {
@@ -777,11 +782,14 @@ require('lazy').setup({
         'stylua',
         -- clang-format: use system install (install script C++ option) instead of Mason;
         -- Mason fails on some platforms (e.g. ARM) and has PATH issues
-        'ocamlformat',
-        'rustfmt',
+        -- rustfmt: not a Mason package; it ships with the rust toolchain (rustup component add rustfmt)
         'prettierd',
         'goimports',
       })
+      -- ocamlformat also builds through opam
+      if has_opam then
+        table.insert(ensure_installed, 'ocamlformat')
+      end
 
       require('mason-tool-installer').setup {
         ensure_installed = ensure_installed,
@@ -1016,6 +1024,60 @@ require('lazy').setup({
       -- cursor location to LINE:COLUMN
       ---@diagnostic disable-next-line: duplicate-set-field
       statusline.section_location = function() return '%2l:%-2v' end
+
+      -- Line and word counts, appended to the file info section on the right.
+      -- In Visual mode the counts describe the selection instead of the buffer.
+      --
+      -- wordcount() rescans the whole buffer, so it is too slow to call on every
+      -- statusline redraw (~23ms at 100k lines). Two things keep it cheap:
+      --  - the buffer count is cached and recomputed only when 'changedtick'
+      --    changes, so plain cursor movement never rescans;
+      --  - past max_scan_lines the word count is dropped entirely and only the
+      --    line count shows. A rescan still happens once per edit, so the cap is
+      --    set where that stays imperceptible while typing (~2.5ms at 10k lines).
+      local max_scan_lines = 10000
+
+      local word_cache = {}
+      vim.api.nvim_create_autocmd({ 'BufDelete', 'BufWipeout' }, {
+        group = vim.api.nvim_create_augroup('statusline-wordcount', { clear = true }),
+        callback = function(args) word_cache[args.buf] = nil end,
+        desc = 'Drop cached statusline word count for deleted buffers',
+      })
+
+      local function buffer_words()
+        local buf = vim.api.nvim_get_current_buf()
+        local tick = vim.api.nvim_buf_get_changedtick(buf)
+        local cached = word_cache[buf]
+        if not cached or cached.tick ~= tick then
+          cached = { tick = tick, words = vim.fn.wordcount().words }
+          word_cache[buf] = cached
+        end
+        return cached.words
+      end
+
+      local section_fileinfo = statusline.section_fileinfo
+      ---@diagnostic disable-next-line: duplicate-set-field
+      statusline.section_fileinfo = function(args)
+        local fileinfo = section_fileinfo(args)
+        if statusline.is_truncated(args.trunc_width) then return fileinfo end
+
+        -- Visual mode reports the selection; its counts change as the selection
+        -- grows, so they can't be cached and are recomputed per redraw.
+        local in_visual = vim.fn.mode():find '[vV\22]' ~= nil
+        local lines = in_visual and (math.abs(vim.fn.line 'v' - vim.fn.line '.') + 1)
+          or vim.api.nvim_buf_line_count(0)
+
+        local counts
+        if vim.api.nvim_buf_line_count(0) > max_scan_lines then
+          counts = string.format('%dL', lines)
+        elseif in_visual then
+          counts = string.format('%dL %dW', lines, vim.fn.wordcount().visual_words)
+        else
+          counts = string.format('%dL %dW', lines, buffer_words())
+        end
+
+        return fileinfo == '' and counts or (fileinfo .. ' ' .. counts)
+      end
 
       -- ... and there is more!
       --  Check out: https://github.com/nvim-mini/mini.nvim

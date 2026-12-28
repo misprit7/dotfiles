@@ -96,16 +96,17 @@ input type:touchpad {
     # 3-finger click = middle. Region-based clicking has no right zone here.
     click_method clickfinger
 
-    # Two-finger scrolling. Direction matches the desktop (not "natural").
+    # Two-finger scrolling, "natural" direction: content follows the fingers,
+    # like macOS. Swipe down and the page moves down with you.
     scroll_method two_finger
-    natural_scroll disabled
+    natural_scroll enabled
 
     # Don't move the pointer from a palm brush while typing.
     dwt enabled
 
     # Adaptive acceleration gives fine control slowly and distance quickly.
     accel_profile adaptive
-    pointer_accel 0.3
+    pointer_accel 0.6
 }
 
 ### Autostart ###

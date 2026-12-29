@@ -1,0 +1,51 @@
+{{ if eq .chezmoi.hostname "nadu" -}}
+#!/bin/sh
+# Automatic time zone on nadu (a laptop that travels). Installs a NetworkManager
+# dispatcher script in /etc, which chezmoi does not manage: whenever a network
+# connection comes up, it looks up the time zone for the current public IP and
+# switches to it. A no-op when sudo would prompt, so `chezmoi apply` never breaks.
+
+set -eu
+
+DEST=/etc/NetworkManager/dispatcher.d/90-auto-timezone
+NEW=$(mktemp)
+trap 'rm -f "$NEW"' EXIT
+
+cat > "$NEW" <<'SCRIPT'
+#!/bin/sh
+# Installed by chezmoi (run_onchange_install-auto-timezone.sh). Sets the time zone
+# from IP geolocation whenever a connection comes up or connectivity changes.
+case "$2" in
+    up|connectivity-change) ;;
+    *) exit 0 ;;
+esac
+
+# Backgrounded: NetworkManager waits on dispatcher scripts, and a slow lookup
+# must not hold up the connection.
+(
+    sleep 3
+    tz=$(curl -fsS -m 10 https://ipinfo.io/timezone 2>/dev/null) ||
+        tz=$(curl -fsS -m 10 https://ipapi.co/timezone 2>/dev/null) || exit 0
+    # Only accept a real zone name (also guards against an error page as output).
+    case "$tz" in */*) ;; *) exit 0 ;; esac
+    [ -f "/usr/share/zoneinfo/$tz" ] || exit 0
+    [ "$(timedatectl show -p Timezone --value)" = "$tz" ] && exit 0
+    timedatectl set-timezone "$tz" || exit 0
+    logger -t auto-timezone "time zone set to $tz"
+    # Waybar caches the zone at startup; a config reload makes its clocks pick up the new one.
+    pkill -USR2 -x waybar || true
+) >/dev/null 2>&1 &
+SCRIPT
+
+command -v NetworkManager >/dev/null 2>&1 || exit 0
+if [ -r "$DEST" ] && cmp -s "$NEW" "$DEST"; then
+    exit 0
+fi
+if ! sudo -n true 2>/dev/null; then
+    echo "auto-timezone: $DEST is out of date, but sudo would prompt."
+    exit 0
+fi
+
+sudo install -Dm755 -o root -g root "$NEW" "$DEST"
+echo "auto-timezone: installed $DEST"
+{{ end -}}

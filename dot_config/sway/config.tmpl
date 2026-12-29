@@ -164,3 +164,8 @@ mode "passthrough" {
     bindgesture swipe:3:left  exec ~/.config/sway/bin/cycle-workspace next
     bindgesture swipe:3:right exec ~/.config/sway/bin/cycle-workspace prev
 }
+
+### Floating windows ###
+# Bitwarden's browser-extension popout (passkey prompts, "pop out" button) is a
+# Chrome popup window titled just "Bitwarden". Float it instead of tiling it.
+for_window [app_id="^google-chrome$" title="^Bitwarden$"] floating enable, move position center

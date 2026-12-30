@@ -1,0 +1,6 @@
+{{- /* Chrome's launcher entry, pointed at the wrapper that applies the shared
+       extension shortcuts. Generated from the system entry so it follows Chrome
+       updates; empty (and so not installed) where Chrome is not installed. */ -}}
+{{- if stat "/usr/share/applications/google-chrome.desktop" -}}
+{{ output "sed" "s|^Exec=/usr/bin/google-chrome-stable|Exec=/home/xander/.config/chrome-shortcuts/bin/chrome|" "/usr/share/applications/google-chrome.desktop" }}
+{{- end -}}

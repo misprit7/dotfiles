@@ -1,0 +1,4 @@
+#!/bin/sh
+# Start Chrome with the shared extension shortcuts applied (see apply-chrome-shortcuts).
+"$(dirname "$0")/apply-chrome-shortcuts" || true
+exec google-chrome-stable "$@"

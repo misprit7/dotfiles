@@ -1,0 +1,47 @@
+{
+  "linux:Ctrl+Shift+9": {
+    "command_name": "generate_password",
+    "extension": "nngceckbapebfimnlniiiahkandclblb",
+    "global": false
+  },
+  "linux:Ctrl+Shift+I": {
+    "command_name": "autofill_identity",
+    "extension": "nngceckbapebfimnlniiiahkandclblb",
+    "global": false
+  },
+  "linux:Ctrl+Shift+L": {
+    "command_name": "autofill_login",
+    "extension": "nngceckbapebfimnlniiiahkandclblb",
+    "global": false
+  },
+  "linux:Ctrl+Shift+O": {
+    "command_name": "autofill_card",
+    "extension": "nngceckbapebfimnlniiiahkandclblb",
+    "global": false
+  },
+  "linux:Ctrl+Shift+U": {
+    "command_name": "_execute_action",
+    "extension": "nngceckbapebfimnlniiiahkandclblb",
+    "global": false
+  },
+  "windows:Alt+Shift+M": {
+    "command_name": "_execute_action",
+    "extension": "elifhakcjgalahccnjkneoccemfahfoa",
+    "global": false
+  },
+  "windows:Ctrl+Shift+9": {
+    "command_name": "generate_password",
+    "extension": "nngceckbapebfimnlniiiahkandclblb",
+    "global": false
+  },
+  "windows:Ctrl+Shift+S": {
+    "command_name": "save-page-to-backpack",
+    "extension": "lifbcibllhkdhoafpjfnlhfpfgnpldfl",
+    "global": false
+  },
+  "windows:Ctrl+Shift+Y": {
+    "command_name": "_execute_action",
+    "extension": "nngceckbapebfimnlniiiahkandclblb",
+    "global": false
+  }
+}

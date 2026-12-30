@@ -3,3 +3,22 @@ trust_level = "trusted"
 
 [projects."/home/xander/dev/p-mtg/mtgenv"]
 trust_level = "trusted"
+
+[marketplaces.openai-primary-runtime]
+source_type = "local"
+source = "/home/xander/.cache/codex-runtimes/codex-primary-runtime/plugins/openai-primary-runtime"
+
+[plugins."documents@openai-primary-runtime"]
+enabled = true
+
+[plugins."pdf@openai-primary-runtime"]
+enabled = true
+
+[plugins."spreadsheets@openai-primary-runtime"]
+enabled = true
+
+[plugins."presentations@openai-primary-runtime"]
+enabled = true
+
+[plugins."template-creator@openai-primary-runtime"]
+enabled = true

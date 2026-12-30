@@ -1,0 +1,56 @@
+#!/bin/bash
+# Two-way text clipboard sync between this machine and oko, the desktop that
+# streams to it with Sunshine/Moonlight. Sunshine has no clipboard sharing on a
+# Linux host, so this bridges the two sway sessions' clipboards over SSH
+# (Tailscale).
+#
+#   oko-clipboard-sync        run the sync (what the systemd user unit does)
+#   oko-clipboard-sync push   internal: send stdin to oko's clipboard
+#
+# Both directions run from here. Loops (a copy arriving on one side triggering a
+# copy back) are broken with one state file holding the hash of the last value
+# that crossed in either direction.
+set -u
+
+# oko's Tailscale address; MagicDNS names do not always resolve here.
+HOST=xander@100.75.46.28
+SSH=(ssh -o BatchMode=yes -o HostKeyAlias=oko
+     -o ServerAliveInterval=15 -o ServerAliveCountMax=3
+     -o ControlMaster=auto -o ControlPersist=120
+     -o "ControlPath=$XDG_RUNTIME_DIR/oko-clipboard-ssh-%C"
+     "$HOST")
+REMOTE_ENV='export WAYLAND_DISPLAY=wayland-1 XDG_RUNTIME_DIR=/run/user/$(id -u);'
+STATE="$XDG_RUNTIME_DIR/oko-clipboard-last"
+
+# Values cross as one base64 line each, so arbitrary text survives the stream.
+hash() { printf %s "$1" | sha256sum | cut -c1-64; }
+seen() { [ "$(cat "$STATE" 2>/dev/null)" = "$1" ]; }
+
+case "${1:-run}" in
+push)
+    data=$(base64 -w0)
+    [ -n "$data" ] || exit 0
+    h=$(hash "$data")
+    seen "$h" && exit 0
+    echo "$h" >"$STATE"
+    printf %s "$data" | "${SSH[@]}" "$REMOTE_ENV base64 -d | wl-copy >/dev/null 2>&1"
+    ;;
+run)
+    # Local -> oko: wl-paste runs "push" with the new clipboard on every copy.
+    wl-paste --no-newline --type text --watch "$0" push &
+    watcher=$!
+    trap 'kill "$watcher" 2>/dev/null' EXIT
+
+    # oko -> local: oko's wl-paste prints one base64 line per copy.
+    "${SSH[@]}" "$REMOTE_ENV exec wl-paste --no-newline --type text --watch sh -c 'base64 -w0; echo'" |
+    while IFS= read -r line; do
+        [ -n "$line" ] || continue
+        h=$(hash "$line")
+        seen "$h" && continue
+        echo "$h" >"$STATE"
+        printf %s "$line" | base64 -d | wl-copy
+    done
+    # The SSH stream ended (oko offline, network change): exit and let systemd restart us.
+    exit 1
+    ;;
+esac

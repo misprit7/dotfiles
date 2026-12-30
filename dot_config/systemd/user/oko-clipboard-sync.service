@@ -1,0 +1,13 @@
+[Unit]
+Description=Share the clipboard with oko (Sunshine/Moonlight streaming host)
+PartOf=graphical-session.target
+After=graphical-session.target
+
+[Service]
+ExecStart=%h/.config/sway/bin/oko-clipboard-sync
+# oko is often asleep or off the network; keep retrying quietly.
+Restart=always
+RestartSec=15
+
+[Install]
+WantedBy=graphical-session.target
